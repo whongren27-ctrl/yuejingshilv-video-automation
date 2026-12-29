@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "越境食旅 · Google Flow 本地桥接助手",
+  "version": "1.0.0",
+  "description": "连接本地越境食旅控制台 (127.0.0.1:8788) 与你平时已登录的 Google Chrome Flow 页面，自动填入分镜提示词并同步下载素材（不读取任何 Cookie 或密码）。",
+  "permissions": [
+    "tabs",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://flow.google.com/*",
+    "https://labs.google/*",
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://flow.google.com/*",
+        "https://labs.google/fx/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

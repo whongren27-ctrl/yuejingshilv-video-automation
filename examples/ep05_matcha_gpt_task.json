@@ -1,0 +1,69 @@
+{
+  "project_name": "越境食旅｜你喝的抹茶，可能只是绿茶粉？",
+  "project_code": "ep05_matcha",
+  "topic_summary": "拆解真正日本宇治碾茶抹茶与普通绿茶粉在遮光栽培、蒸汽杀青与石磨微米级研磨上的三大本质差异。",
+  "visual_style": "Vertical 9:16 (1080x1920), YueJingShiLv signature warm editorial food documentary illustration blended with tactile macro realism, clean bottom 18% safe zone for subtitles, emerald green & warm cream wood palette",
+  "shots": [
+    {
+      "shot_id": "S01",
+      "duration_sec": 5.0,
+      "scene_title": "翠绿抹茶与暗黄绿茶粉反差开场",
+      "narration": "你平时吃的抹茶味甜点，里面加的可能根本不是抹茶，而是绿茶粉。",
+      "tts_text": "",
+      "subtitle_lines": ["你平时吃的抹茶味甜点", "加的可能只是绿茶粉"],
+      "highlight_keywords": ["抹茶", "绿茶粉"],
+      "image_prompt": "Vertical 9:16 split food editorial shot on aged cypress wood table: left side black Raku tea bowl filled with vivid emerald ceremonial matcha with micro-foam; right side small ceramic dish of dull yellowish-green culinary green tea powder with question mark tag, soft warm side lighting, clean bottom 18% subtitle area",
+      "video_prompt": "Slow macro push-in across the two bowls, gentle steam rising from the emerald matcha foam while fine powder particles shimmer softly under warm side light, smooth 5s documentary motion",
+      "camera_transition": "缓慢推镜，轻柔茶筅拂动声，硬切入下一镜"
+    },
+    {
+      "shot_id": "S02",
+      "duration_sec": 5.0,
+      "scene_title": "宇治茶园采摘前二十天遮光覆盖",
+      "narration": "真正的抹茶，在采摘前二十多天就要搭起黑网遮蔽阳光。",
+      "tts_text": "",
+      "subtitle_lines": ["真正的抹茶采摘前二十多天", "就要搭起黑网遮蔽阳光"],
+      "highlight_keywords": ["二十多天", "遮蔽阳光"],
+      "image_prompt": "Vertical 9:16 editorial illustration + cinematic lighting of Uji Kyoto tea plantation covered with dark traditional reed and black shading canopies, tender glowing emerald tea shoots underneath, misty morning mountains in background, clean bottom 18% safe zone",
+      "video_prompt": "Gentle camera pan from shaded canopy down to tender emerald tea leaves swaying softly in morning breeze, dappled golden rays filtering at the edge, 5s",
+      "camera_transition": "俯摇转微距，清晨山风鸟鸣声"
+    },
+    {
+      "shot_id": "S03",
+      "duration_sec": 5.0,
+      "scene_title": "叶绿素与茶氨酸凝聚不苦涩",
+      "narration": "避光生长让茶叶积累大量叶绿素与茶氨酸，色泽翠绿，鲜甜不苦。",
+      "tts_text": "避光生长让茶叶积累大量叶绿素与茶氨酸，色泽翠绿，鲜甜不苦。",
+      "subtitle_lines": ["避光生长积累叶绿素与茶氨酸", "色泽翠绿，鲜甜不苦"],
+      "highlight_keywords": ["叶绿素", "茶氨酸", "鲜甜不苦"],
+      "image_prompt": "Vertical 9:16 macro botanical cross-section illustration of a fresh shaded tea leaf glowing with emerald chlorophyll and golden L-theanine droplets, warm cream parchment annotation aesthetic, bottom 18% clean space",
+      "video_prompt": "Smooth macro zoom into the glowing emerald leaf veins as subtle golden amino acid particles flow gently inside the leaf structure, 5s educational animation",
+      "camera_transition": "微距推进，柔和晶莹粒子音效"
+    },
+    {
+      "shot_id": "S04",
+      "duration_sec": 5.0,
+      "scene_title": "花岗岩石磨慢速研磨成微米细粉",
+      "narration": "蒸青烘干并剔除叶脉做成碾茶后，再用石磨每小时仅四十克慢速研磨。",
+      "tts_text": "蒸青烘干并剔除叶脉做成碾茶后，再用石磨每小时仅四十克慢速研磨。",
+      "subtitle_lines": ["剔除叶脉制成碾茶后", "石磨每小时仅四十克慢速研磨"],
+      "highlight_keywords": ["碾茶", "石磨", "四十克"],
+      "image_prompt": "Vertical 9:16 atmospheric close-up of traditional Japanese granite stone mill (ishiusu) slowly grinding tencha leaves into ultra-fine vibrant emerald matcha powder collecting around the stone groove, dramatic warm workshop light, bottom 18% clean area",
+      "video_prompt": "Top granite millstone rotating slowly counter-clockwise with ultra-fine emerald matcha powder cascading gently onto the wooden tray, bamboo chasen whisking final bowl in soft dissolve, 5s",
+      "camera_transition": "低沉石磨转动声，片尾渐显越境食旅 LOGO"
+    }
+  ],
+  "post_production": {
+    "aspect_ratio": "9:16",
+    "resolution": "1080x1920",
+    "fps": 30,
+    "target_duration_sec": 20.0,
+    "voice_name": "zh-CN-XiaoxiaoNeural",
+    "voice_rate": "-4%",
+    "bgm_style": "京都和风木吉他与轻放克律动，旁白出现时自动闪避（Ducking）",
+    "subtitle_style": "底部安全区双行字幕 + 关键词芥末黄高亮，同时导出无字幕纯净版",
+    "brand_watermark": "越境食旅轮换水印 + 片尾居中 LOGO",
+    "preferred_engine": "antigravity_python_ffmpeg",
+    "extra_notes": "本示例包含 4 个精简镜头（总长 20 秒），专门用于第一版自动化流水线的快速零积分模拟验收与导入演示。"
+  }
+}

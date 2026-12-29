@@ -1,0 +1,16 @@
+# Python & Virtual Env
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# macOS
+.DS_Store
+
+# Runtime state, browser profiles & logs (NEVER commit)
+runtime/
+*.log
+
+# User episodes & generated media assets (keep directory placeholder only)
+projects/*
+!projects/.gitkeep

@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>越境食旅 AI 视频自动化控制台 · v1</title>
+  <style>
+    :root {
+      --bg: #0f1513;
+      --panel: #17211e;
+      --panel-2: #1e2b27;
+      --border: #2c3f39;
+      --text: #eef3f0;
+      --muted: #9cb0a8;
+      --accent: #34d399;
+      --accent-dark: #059669;
+      --gold: #facc15;
+      --danger: #f87171;
+      --blue: #60a5fa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      background: #121a17;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand h1 { font-size: 18px; margin: 0; letter-spacing: 0.5px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge.ok { color: #6ee7b7; border-color: #059669; background: rgba(5, 150, 105, 0.18); }
+    .badge.warn { color: var(--gold); border-color: #b45309; background: rgba(245, 158, 11, 0.16); }
+    .badge.err { color: #fca5a5; border-color: #b91c1c; background: rgba(220, 38, 38, 0.18); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      min-height: calc(100vh - 58px);
+    }
+    aside {
+      background: #131b18;
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    main {
+      padding: 20px 26px 60px;
+      max-width: 1320px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card h2, .card h3 { margin: 0 0 10px 0; font-size: 15px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
+    button.primary:hover { background: #047857; }
+    button.gold { background: rgba(234, 179, 8, 0.2); border-color: var(--gold); color: var(--gold); }
+    button.danger { background: rgba(239, 68, 68, 0.18); border-color: var(--danger); color: #fecaca; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    textarea, input[type="text"], select {
+      width: 100%;
+      background: #101715;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 76px; }
+
+    .proj-item {
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .proj-item.active { border-color: var(--accent); background: rgba(16, 185, 129, 0.12); }
+    .proj-item .title { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+
+    .gates-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .gate-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .gate-box.approved { border-color: #059669; }
+    .gate-box.pending_review { border-color: #ca8a04; }
+
+    .resume-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid var(--accent-dark);
+      margin-bottom: 16px;
+    }
+
+    .shots-list { display: flex; flex-direction: column; gap: 14px; }
+    .shot-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr 220px 220px;
+      gap: 16px;
+    }
+    .media-slot {
+      background: #101715;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      min-height: 280px;
+    }
+    .media-slot img, .media-slot video {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 6px;
+      object-fit: contain;
+      background: #000;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .field-label { font-size: 12px; color: var(--muted); margin: 6px 0 3px; display: block; }
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: #064e3b;
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      z-index: 100;
+      max-width: 460px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+      display: none;
+    }
+    .toast.err { background: #7f1d1d; border-color: var(--danger); }
+    pre.codebox {
+      background: #0c1210;
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      overflow-x: auto;
+      max-height: 220px;
+      white-space: pre-wrap;
+    }
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.68);
+      display: none; align-items: center; justify-content: center; z-index: 80;
+    }
+    .modal {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px; width: min(680px, 92vw); max-height: 86vh; overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>越境食旅 AI 视频自动化 · 第一版</h1>
+      <span class="badge ok">零收费 API · 会员复用</span>
+      <span id="safetyBadge" class="badge warn">Flow 积分保护锁：已开启</span>
+    </div>
+    <div class="row">
+      <span id="extBadge" class="badge">Chrome 自动投喂：检测中</span>
+      <button onclick="openImportModal()" class="primary">+ 导入 ChatGPT 任务</button>
+      <button onclick="openGptTemplateModal()">复制 GPT 标准提示词模板</button>
+      <button onclick="probeFlowWindow()">在正常 Chrome 打开 Flow</button>
+      <button class="gold" onclick="openExtGuideModal()">开启自动发送权限 (1秒)</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px;">本机环境连通状态</div>
+        <div id="envSummary" class="muted">正在检测本机环境...</div>
+      </div>
+
+      <div>
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+          <span style="font-size:13px;font-weight:600;">本地项目列表（断点续传）</span>
+          <button onclick="loadProjects()" style="padding:3px 8px;font-size:12px;">刷新</button>
+        </div>
+        <div id="projectList" class="muted">暂无项目，请先导入 GPT 任务或加载示例。</div>
+      </div>
+
+      <div class="card" style="margin-top:auto;margin-bottom:0;padding:12px;">
+        <div style="font-size:12px;font-weight:600;color:var(--gold);margin-bottom:4px;">为什么用「正常 Chrome + 本地扩展」？</div>
+        <div class="muted" style="font-size:12px;">
+          1. Google 官方会拦截自动化受控浏览器登录（提示“此浏览器或应用可能不安全”）。<br/>
+          2. 现已改为直接调用你<b>平时日常使用的正常 Google Chrome</b>（无需重新登录，不触碰任何 Cookie/密码）。<br/>
+          3. 加载项目内 <code>chrome_extension</code> 后即可自动填入提示词并自动归档下载素材。
+        </div>
+      </div>
+    </aside>
+
+    <main id="mainArea">
+      <div class="card">
+        <h2>欢迎使用「越境食旅 AI 视频自动化」第一版</h2>
+        <p class="muted">
+          点击右上角 <b>「+ 导入 ChatGPT 任务」</b>（可直接一键加载内置的《抹茶 vs 绿茶粉》或《天妇罗面衣》测试任务），即可串联：
+          <b>ChatGPT 结构化脚本 ➔ Google Flow 逐镜生图/生视频（或零积分模拟演练）➔ 素材统一命名归档 ➔ Antigravity 配音字幕合成</b>。
+        </p>
+        <div class="row" style="margin-top:12px;">
+          <button class="primary" onclick="quickLoadExample('ep05_matcha_gpt_task.json')">一键导入示例项目（抹茶科普 · 4镜测试）</button>
+          <button onclick="openImportModal()">粘贴 / 上传自定义 ChatGPT 任务文件</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 导入 GPT 任务弹窗 -->
+  <div id="importModal" class="modal-mask">
+    <div class="modal">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <h3 style="margin:0;">导入 ChatGPT 选题与分镜脚本</h3>
+        <button onclick="closeModal('importModal')">关闭</button>
+      </div>
+      <p class="muted">支持粘贴 ChatGPT 输出的 JSON 代码块、结构化 Markdown 或直接上传 <code>.json / .md / .yaml</code> 文件（无需 OpenAI API）。</p>
+      <div class="row" style="margin-bottom:10px;">
+        <button onclick="fillExampleToTextarea('ep05_matcha_gpt_task.json')">填入 JSON 示例（抹茶）</button>
+        <button onclick="fillExampleToTextarea('ep06_tempura_gpt_task.md')">填入 Markdown 示例（天妇罗）</button>
+        <label style="cursor:pointer;">
+          <span style="display:inline-block;padding:7px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:var(--panel-2);">上传本地任务文件...</span>
+          <input type="file" id="taskFileInput" accept=".json,.md,.txt,.yaml,.yml" style="display:none;" onchange="uploadTaskFile(this)" />
+        </label>
+      </div>
+      <textarea id="importRawText" style="min-height:260px;font-family:monospace;" placeholder="在此粘贴 ChatGPT 输出的 JSON 或 Markdown 内容..."></textarea>
+      <div class="row" style="justify-content:flex-end;margin-top:12px;">
+        <button onclick="closeModal('importModal')">取消</button>
+        <button class="primary" onclick="submitImportText()">创建项目并初始化镜头状态</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GPT 提示词模板弹窗 -->
+  <div id="templateModal" class="modal-mask">
+    <div class="modal">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <h3 style="margin:0;">越境食旅 · ChatGPT 标准结构化输出提示词</h3>
+        <button onclick="closeModal('templateModal')">关闭</button>
+      </div>
+      <p class="muted">复制下方提示词发给您的网页版 ChatGPT 或桌面端 ChatGPT.app，将其回复直接粘贴回本程序即可 100% 稳定解析：</p>
+      <textarea id="gptTemplateBox" style="min-height:300px;font-family:monospace;" readonly></textarea>
+      <div class="row" style="justify-content:flex-end;margin-top:12px;">
+        <button class="primary" onclick="copyTemplateText()">一键复制提示词模板</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 首次实际运行 Flow 安全确认弹窗 -->
+  <div id="safetyModal" class="modal-mask">
+    <div class="modal">
+      <h3 style="margin-top:0;color:var(--gold);">首次实际运行 Google Flow 操作确认</h3>
+      <p class="muted">
+        您即将首次对真实 Google Flow 窗口执行镜头提示词提交功能。<br/>
+        为严格保护您的 Google AI Pro / Flow 积分：
+      </p>
+      <ul class="muted" style="font-size:13px;">
+        <li>推荐保持默认的 <b>「仅自动填入提示词，由我在 Chrome 手动点击生成」</b> 模式，100% 杜绝误耗积分。</li>
+        <li>若仅想验证流程，请取消并使用页面上的 <b>「零积分生成模拟素材」</b> 按钮。</li>
+      </ul>
+      <label class="field-label">选择 Flow 提交方式：</label>
+      <select id="flowModeSelect">
+        <option value="fill_only">安全半自动（推荐）：自动填入提示词与参考图，人工核对后点击生成</option>
+        <option value="auto_submit">实验全自动：填入提示词后尝试自动点击生成按钮（可能消耗 Flow 积分）</option>
+      </select>
+      <div class="row" style="justify-content:flex-end;margin-top:16px;">
+        <button onclick="closeModal('safetyModal')">暂不解锁（继续零积分测试）</button>
+        <button class="gold" onclick="confirmLiveFlowUnlock()">我已确认，解锁当前项目的 Flow 填词功能</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chrome 自动投喂开启指引弹窗 -->
+  <div id="extModal" class="modal-mask">
+    <div class="modal">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <h3 style="margin:0;color:#6ee7b7;">开启 Google Flow 全自动发送（两种方式任选其一，推荐方法 A）</h3>
+        <button onclick="closeModal('extModal')">关闭</button>
+      </div>
+      <div style="background:#101715;border:1px solid #059669;border-radius:10px;padding:12px 14px;margin-bottom:12px;">
+        <b style="color:#6ee7b7;">★ 方法 A（最简单，无需装扩展，只需点 1 下菜单）：</b>
+        <ol style="font-size:13px;line-height:1.8;margin:6px 0 0 0;padding-left:20px;">
+          <li>点击一下你的 <b>Google Chrome</b> 窗口（确保屏幕最左上角苹果图标旁显示 <code>Chrome</code>）。</li>
+          <li>在屏幕最顶部菜单栏依次点击：<b>【显示】➔【开发者】➔ 点一下【允许 Apple 事件中的 JavaScript】</b>（打上勾 ✓）。</li>
+          <li>搞定！顶部状态会立刻变成绿色 <b>「✓ Chrome 自动投喂已就绪」</b>，之后点 <b>「▶ 自动批量发送全部镜头」</b> 就能自己把所有提示词送给 Google Flow！</li>
+        </ol>
+      </div>
+      <div style="background:#101715;border:1px solid var(--border);border-radius:10px;padding:12px 14px;">
+        <b style="color:var(--gold);">方法 B（可选：加载本地 Chrome 扩展，额外支持下载完成自动归档）：</b>
+        <ol style="font-size:12px;line-height:1.7;margin:6px 0 0 0;padding-left:20px;" class="muted">
+          <li>点下方按钮在访达中定位 <code>chrome_extension</code> 文件夹。</li>
+          <li>在 Chrome 地址栏输入 <code>chrome://extensions</code> 并打开右上角「开发者模式」。</li>
+          <li>直接把访达中已高亮的 <code>chrome_extension</code> 文件夹拖进 Chrome 扩展页松手即可（比点“加载已解压”找隐藏目录更方便）。</li>
+        </ol>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:14px;">
+        <button onclick="openExtensionFolder()">在访达高亮 chrome_extension 文件夹</button>
+        <button onclick="probeFlowWindow()" class="primary">切到正常 Chrome 并检测连通状态</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let currentProjectId = null;
+    let currentPayload = null;
+    let pendingFlowCall = null;
+
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = isErr ? 'toast err' : 'toast';
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 4800);
+    }
+
+    async function api(url, opts = {}) {
+      const headers = opts.headers || {};
+      if (opts.body && !(opts.body instanceof FormData)) {
+        headers['Content-Type'] = 'application/json';
+      }
+      const res = await fetch(url, { ...opts, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || `请求失败 (${res.status})`);
+      }
+      return data;
+    }
+
+    function openImportModal() { document.getElementById('importModal').style.display = 'flex'; }
+    function openExtGuideModal() { document.getElementById('extModal').style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    async function openExtensionFolder() {
+      await api('/api/ext/open-folder', { method: 'POST' });
+      showToast('已在访达 (Finder) 打开 chrome_extension 文件夹！请在正常 Chrome 打开 chrome://extensions 拖入安装。');
+    }
+
+    let lastBatchCompleted = 0;
+    async function pollExtStatus() {
+      try {
+        const st = await api('/api/ext/status');
+        const el = document.getElementById('extBadge');
+        if (el) {
+          if (st.direct_control_ready) {
+            el.className = 'badge ok';
+            el.textContent = st.input_area_detected ? '✓ Chrome 自动投喂就绪 (已识别输入框)' : '✓ Chrome 自动投喂已连通';
+          } else {
+            el.className = 'badge warn';
+            el.textContent = '待勾选 Chrome 菜单开启自动投喂';
+          }
+        }
+        const bq = st.batch_queue;
+        const banner = document.getElementById('batchQueueBanner');
+        if (banner && bq) {
+          if (bq.running || (bq.total_target > 0 && bq.last_message !== '空闲')) {
+            banner.style.display = 'flex';
+            document.getElementById('batchQueueMsg').textContent = `自动投喂进度 (${bq.completed_count}/${bq.total_target})：${bq.last_message}`;
+            document.getElementById('batchStopBtn').style.display = bq.running ? 'inline-block' : 'none';
+          }
+          if (bq.completed_count !== lastBatchCompleted && currentProjectId) {
+            lastBatchCompleted = bq.completed_count;
+            const fresh = await api(`/api/projects/${currentProjectId}`);
+            renderProject(fresh);
+          }
+        }
+      } catch (_) {}
+    }
+    setInterval(pollExtStatus, 2500);
+
+    async function startFlowBatch(stage) {
+      if (!currentProjectId) return;
+      try {
+        const res = await api(`/api/projects/${currentProjectId}/flow/batch-start`, {
+          method: 'POST',
+          body: JSON.stringify({ stage, interval_sec: 45, auto_click_submit: false, only_unfinished: true })
+        });
+        if (res.requires_first_run_confirmation) {
+          document.getElementById('safetyModal').style.display = 'flex';
+          return;
+        }
+        showToast(res.batch_queue.last_message);
+        pollExtStatus();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function stopFlowBatch() {
+      const res = await api('/api/flow/batch-stop', { method: 'POST' });
+      showToast(res.batch_queue.last_message);
+      pollExtStatus();
+    }
+
+    async function batchDownloadFromFlow(media_filter) {
+      if (!currentProjectId) return;
+      try {
+        showToast('正在从 Flow 自动点击下载并直接归档入库（免手动上传），请稍候 10~25 秒...');
+        const res = await api(`/api/projects/${currentProjectId}/flow/batch-download`, {
+          method: 'POST',
+          body: JSON.stringify({ media_filter })
+        });
+        renderProject(res);
+        loadProjects();
+        showToast(res.download_sync_result.message);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function autoSyncFromDownloads(media_kind, as_full_scene_video = false) {
+      if (!currentProjectId) return;
+      try {
+        const res = await api(`/api/projects/${currentProjectId}/downloads/auto-sync`, {
+          method: 'POST',
+          body: JSON.stringify({ media_kind, as_full_scene_video })
+        });
+        renderProject(res);
+        loadProjects();
+        showToast(res.sync_message);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function sendFlowAgentPack(stage) {
+      if (!currentProjectId) return;
+      const autoClickEl = document.getElementById('autoClickSel');
+      const auto_click_submit = autoClickEl ? autoClickEl.value === 'auto' : false;
+      if (auto_click_submit && !confirm('即将把整套全部分镜提示词一次性填入并自动发送给 Google Flow Agent（会消耗对应积分）。确认发送吗？')) {
+        return;
+      }
+      try {
+        const res = await api(`/api/projects/${currentProjectId}/flow/send-agent-pack`, {
+          method: 'POST',
+          body: JSON.stringify({ stage, auto_click_submit })
+        });
+        if (res.requires_first_run_confirmation) {
+          document.getElementById('safetyModal').style.display = 'flex';
+          return;
+        }
+        renderProject(res);
+        showToast(res.flow_result.message, !res.flow_result.ok);
+        if (!res.flow_result.ok && res.flow_result.error_code === 'APPLESCRIPT_JS_DISABLED') {
+          openExtGuideModal();
+        }
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function openGptTemplateModal() {
+      const data = await api('/api/gpt-template');
+      document.getElementById('gptTemplateBox').value = data.prompt_template;
+      document.getElementById('templateModal').style.display = 'flex';
+    }
+
+    function copyTemplateText() {
+      const box = document.getElementById('gptTemplateBox');
+      navigator.clipboard.writeText(box.value);
+      showToast('已复制 ChatGPT 标准提示词模板！');
+    }
+
+    async function loadEnv() {
+      try {
+        const env = await api('/api/env');
+        const agyOk = env.antigravity.agy_cli.available;
+        document.getElementById('envSummary').innerHTML = `
+          <div>• Chrome: <span style="color:#6ee7b7">${env.chrome.installed ? env.chrome.version : '未安装'}</span></div>
+          <div>• ChatGPT.app: ${env.chatgpt_desktop_installed ? '已安装（文件/粘贴导入）' : '网页版导入'}</div>
+          <div>• Codex CLI: <span class="muted">${env.codex_installed ? '已安装' : '本机未安装'}</span></div>
+          <div>• Antigravity: <span style="color:#6ee7b7">${agyOk ? 'agy ' + env.antigravity.agy_cli.version + ' 已就绪' : '仅桌面端'}</span></div>
+          <div>• 视频/配音: 静态 FFmpeg + Edge-TTS 就绪</div>
+        `;
+      } catch (e) {
+        document.getElementById('envSummary').textContent = '环境检测异常: ' + e.message;
+      }
+    }
+
+    async function loadProjects() {
+      const data = await api('/api/projects');
+      const box = document.getElementById('projectList');
+      if (!data.projects.length) {
+        box.innerHTML = '<div class="muted">暂无项目，请先导入任务。</div>';
+        return;
+      }
+      box.innerHTML = data.projects.map(p => `
+        <div class="proj-item ${p.project_id === currentProjectId ? 'active' : ''}" onclick="selectProject('${p.project_id}')">
+          <div class="title">${escapeHtml(p.project_name)}</div>
+          <div class="muted" style="font-size:11px;">代号: ${p.project_code} · 视频 ${p.ready_videos}/${p.shot_count}</div>
+          <div style="font-size:11px;color:#6ee7b7;margin-top:3px;">${escapeHtml(p.next_step)}</div>
+        </div>
+      `).join('');
+      if (!currentProjectId && data.projects.length > 0) {
+        selectProject(data.projects[0].project_id);
+      }
+    }
+
+    async function fillExampleToTextarea(fname) {
+      const data = await api(`/api/examples/${fname}`);
+      document.getElementById('importRawText').value = data.content;
+    }
+
+    async function quickLoadExample(fname) {
+      try {
+        const ex = await api(`/api/examples/${fname}`);
+        const res = await api('/api/projects/import', {
+          method: 'POST',
+          body: JSON.stringify({ raw_text: ex.content })
+        });
+        currentProjectId = res.project.project_id;
+        renderProject(res);
+        loadProjects();
+        showToast(`已导入示例项目：${res.project.project_name}`);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function submitImportText() {
+      const raw = document.getElementById('importRawText').value.trim();
+      if (!raw) return showToast('请先粘贴或选择任务内容', true);
+      try {
+        const res = await api('/api/projects/import', {
+          method: 'POST',
+          body: JSON.stringify({ raw_text: raw })
+        });
+        closeModal('importModal');
+        currentProjectId = res.project.project_id;
+        renderProject(res);
+        loadProjects();
+        showToast('GPT 任务导入成功！请先进行【审核节点 1：选题与脚本审核】。');
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function uploadTaskFile(input) {
+      if (!input.files.length) return;
+      const fd = new FormData();
+      fd.append('file', input.files[0]);
+      try {
+        const res = await api('/api/projects/import-file', { method: 'POST', body: fd });
+        closeModal('importModal');
+        currentProjectId = res.project.project_id;
+        renderProject(res);
+        loadProjects();
+        showToast('任务文件导入成功！');
+      } catch (e) {
+        showToast(e.message, true);
+      } finally {
+        input.value = '';
+      }
+    }
+
+    async function selectProject(pid) {
+      currentProjectId = pid;
+      const data = await api(`/api/projects/${pid}`);
+      renderProject(data);
+      loadProjects();
+    }
+
+    async function probeFlowWindow() {
+      showToast('正在你平时的正常 Google Chrome 中打开 Google Flow 并检测桥接状态...');
+      const urlInput = document.getElementById('flowUrlInput');
+      const targetUrl = urlInput ? urlInput.value.trim() : 'https://flow.google.com/';
+      try {
+        const rep = await api('/api/flow/probe', {
+          method: 'POST',
+          body: JSON.stringify({
+            target_url: targetUrl || 'https://flow.google.com/',
+            project_id: currentProjectId,
+            headless: false
+          })
+        });
+        const box = document.getElementById('flowProbeBox');
+        if (box) {
+          box.style.display = 'block';
+          box.textContent = JSON.stringify({
+            mode: rep.mode || 'probe',
+            auth_status: rep.auth_status,
+            input_area_detected: rep.input_area_detected,
+            summary: rep.summary,
+            current_url: (rep.dom && rep.dom.current_url) || targetUrl,
+            detected_prompt_inputs: (rep.dom && rep.dom.prompt_inputs) || [],
+            detected_file_inputs: (rep.dom && rep.dom.file_inputs) || []
+          }, null, 2);
+        }
+        pollExtStatus();
+        showToast(rep.summary, rep.auth_status === 'unauthenticated');
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function updateGate(gateName, status) {
+      if (!currentProjectId) return;
+      try {
+        const res = await api(`/api/projects/${currentProjectId}/gates/${gateName}`, {
+          method: 'POST',
+          body: JSON.stringify({ status, note: '' })
+        });
+        renderProject(res);
+        loadProjects();
+        showToast(`审核状态已更新！`);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function approveAllImages() {
+      try {
+        const res = await api(`/api/projects/${currentProjectId}/shots/approve-all-images`, { method: 'POST' });
+        renderProject(res);
+        loadProjects();
+        showToast('已批量通过所有已归档分镜图的审核！');
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function reviewShotImage(shotId, decision) {
+      try {
+        const res = await api(`/api/projects/${currentProjectId}/shots/${shotId}/review-image`, {
+          method: 'POST',
+          body: JSON.stringify({ decision })
+        });
+        renderProject(res);
+        loadProjects();
+        showToast(`${shotId} 分镜图已标记为：${decision === 'approve' ? '审核通过' : '驳回重绘'}`);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function saveShotEdits(shotId) {
+      const narration = document.getElementById(`nar_${shotId}`).value;
+      const image_prompt = document.getElementById(`imgp_${shotId}`).value;
+      const video_prompt = document.getElementById(`vidp_${shotId}`).value;
+      try {
+        const res = await api(`/api/projects/${currentProjectId}/shots/${shotId}`, {
+          method: 'PUT',
+          body: JSON.stringify({ narration, image_prompt, video_prompt })
+        });
+        renderProject(res);
+        showToast(`${shotId} 文案与提示词已保存至断点记录`);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function triggerFlowShot(shotId, stage) {
+      const autoClickEl = document.getElementById('autoClickSel');
+      const wantAuto = autoClickEl ? autoClickEl.value === 'auto' : false;
+      try {
+        if (wantAuto && currentPayload && currentPayload.project.safety.flow_submission_mode !== 'auto_submit') {
+          await api(`/api/projects/${currentProjectId}/safety/confirm`, {
+            method: 'POST',
+            body: JSON.stringify({ confirmed: true, flow_submission_mode: 'auto_submit' })
+          });
+        }
+        const res = await api(`/api/projects/${currentProjectId}/shots/${shotId}/flow-prepare`, {
+          method: 'POST',
+          body: JSON.stringify({ stage, allow_auto_click_generate: wantAuto })
+        });
+        if (res.flow_result && res.flow_result.requires_first_run_confirmation) {
+          pendingFlowCall = { shotId, stage };
+          document.getElementById('safetyModal').style.display = 'flex';
+          return;
+        }
+        renderProject(res);
+        showToast(res.flow_result.message, !res.flow_result.ok);
+        if (res.flow_result && !res.flow_result.ok && res.flow_result.error_code === 'APPLESCRIPT_JS_DISABLED') {
+          openExtGuideModal();
+        }
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function confirmLiveFlowUnlock() {
+      const mode = document.getElementById('flowModeSelect').value;
+      try {
+        const res = await api(`/api/projects/${currentProjectId}/safety/confirm`, {
+          method: 'POST',
+          body: JSON.stringify({ confirmed: true, flow_submission_mode: mode })
+        });
+        closeModal('safetyModal');
+        renderProject(res);
+        showToast('已解锁当前项目的 Flow 填词连接！');
+        if (pendingFlowCall) {
+          const { shotId, stage } = pendingFlowCall;
+          pendingFlowCall = null;
+          await triggerFlowShot(shotId, stage);
+        }
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function relockFlowSafety() {
+      if (!currentProjectId) return;
+      const res = await api(`/api/projects/${currentProjectId}/safety/confirm`, {
+        method: 'POST',
+        body: JSON.stringify({ confirmed: false, flow_submission_mode: 'fill_only' })
+      });
+      renderProject(res);
+      showToast('已重新开启 Flow 积分保护锁');
+    }
+
+    async function copyShotPrompt(shotId, stage) {
+      const res = await api(`/api/projects/${currentProjectId}/shots/${shotId}/copy-prompt`, {
+        method: 'POST',
+        body: JSON.stringify({ stage })
+      });
+      showToast(`已复制 ${shotId} ${stage === 'image' ? '图片' : '图生视频'}提示词到剪贴板`);
+    }
+
+    async function uploadShotMedia(shotId, kind, input) {
+      if (!input.files.length) return;
+      const fd = new FormData();
+      fd.append('file', input.files[0]);
+      if (kind) fd.append('kind', kind);
+      try {
+        const res = await api(`/api/projects/${currentProjectId}/shots/${shotId}/upload-asset`, {
+          method: 'POST',
+          body: fd
+        });
+        renderProject(res);
+        loadProjects();
+        showToast(`已按统一命名归档：${res.bind_result.saved_as}`);
+      } catch (e) {
+        showToast(e.message, true);
+      } finally {
+        input.value = '';
+      }
+    }
+
+    async function runMockGen(target, shotId = null) {
+      try {
+        showToast('正在本地生成零积分模拟测试素材...');
+        const res = await api(`/api/projects/${currentProjectId}/mock/generate`, {
+          method: 'POST',
+          body: JSON.stringify({ target, shot_id: shotId })
+        });
+        renderProject(res);
+        loadProjects();
+        showToast(`已完成 ${res.mock_generated.length} 项零积分模拟素材归档！`);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function scanDownloads() {
+      const data = await api(`/api/projects/${currentProjectId}/downloads/scan`);
+      const box = document.getElementById('downloadsScanBox');
+      if (!data.candidates.length) {
+        box.innerHTML = '<div class="muted" style="margin-top:8px;">近期在 03_inbox 与 ~/Downloads 中未发现待匹配的新图片或视频文件。</div>';
+        return;
+      }
+      const shotOpts = currentPayload.project.shots.map(s => `<option value="${s.shot_id}">${s.shot_id} · ${escapeHtml(s.scene_title)}</option>`).join('');
+      box.innerHTML = '<div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">' + data.candidates.map((c, i) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:#101715;border:1px solid var(--border);border-radius:8px;font-size:12px;">
+          <div>
+            <b>[${c.kind.toUpperCase()}] ${escapeHtml(c.filename)}</b> (${c.size_kb} KB · 来源: ${c.origin})
+            <div class="muted">${escapeHtml(c.match_reason)} · ${c.modified_at}</div>
+          </div>
+          <div class="row">
+            <select id="dl_sel_${i}" style="width:170px;">
+              ${shotOpts}
+            </select>
+            <button class="primary" onclick="bindScannedFile('${encodeURIComponent(c.full_path)}', 'dl_sel_${i}')">匹配归档重命名</button>
+          </div>
+        </div>
+      `).join('') + '</div>';
+      data.candidates.forEach((c, i) => {
+        if (c.suggested_shot_id) {
+          const sel = document.getElementById(`dl_sel_${i}`);
+          if (sel) sel.value = c.suggested_shot_id;
+        }
+      });
+    }
+
+    async function bindScannedFile(encodedPath, selId) {
+      const full_path = decodeURIComponent(encodedPath);
+      const shot_id = document.getElementById(selId).value;
+      try {
+        const res = await api(`/api/projects/${currentProjectId}/downloads/bind`, {
+          method: 'POST',
+          body: JSON.stringify({ full_path, shot_id, move_source: false })
+        });
+        renderProject(res);
+        loadProjects();
+        showToast(`已归档并重命名为 ${res.bind_result.saved_as}`);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function submitAntigravity(channel) {
+      try {
+        showToast('正在生成后期任务包并调用 Antigravity 通道...');
+        const res = await api(`/api/projects/${currentProjectId}/post/submit`, {
+          method: 'POST',
+          body: JSON.stringify({ channel })
+        });
+        renderProject(res);
+        showToast(res.submit_result.message);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function runLocalCompose(offlineMock = false) {
+      try {
+        showToast('正在本地执行免费配音 (Edge-TTS/say)、双行高亮字幕渲染与 1080x1920 视频合成...');
+        const res = await api(`/api/projects/${currentProjectId}/post/local-compose`, {
+          method: 'POST',
+          body: JSON.stringify({ prefer_offline_mock_tts: offlineMock })
+        });
+        renderProject(res);
+        loadProjects();
+        showToast(res.compose_result.message);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function openFinder(subfolder = '') {
+      await api(`/api/projects/${currentProjectId}/open-finder`, {
+        method: 'POST',
+        body: JSON.stringify({ subfolder })
+      });
+    }
+
+    function gateBadge(status) {
+      if (status === 'approved') return '<span class="badge ok">已审核通过</span>';
+      if (status === 'changes_requested') return '<span class="badge err">需修改</span>';
+      return '<span class="badge warn">待人工审核</span>';
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function renderProject(payload) {
+      currentPayload = payload;
+      const p = payload.project;
+      const r = payload.resume_plan;
+      const labels = payload.status_labels;
+
+      const sb = document.getElementById('safetyBadge');
+      if (p.safety.first_live_generation_confirmed) {
+        sb.className = 'badge ok';
+        sb.textContent = `Flow 已确认解锁 (${p.safety.flow_submission_mode === 'fill_only' ? '半自动填词' : '自动提交'})`;
+      } else {
+        sb.className = 'badge warn';
+        sb.textContent = 'Flow 积分保护锁：已开启';
+      }
+
+      const ts = encodeURIComponent(p.updated_at);
+      const previewVideoHtml = p.post_job.preview_sub_file ? `
+        <div style="margin-top:14px;display:grid;grid-template-columns:280px 1fr;gap:16px;align-items:start;">
+          <video controls src="/api/projects/${p.project_id}/media/${p.post_job.preview_sub_file}?t=${ts}" style="width:100%;border-radius:10px;border:1px solid var(--border);background:#000;"></video>
+          <div>
+            <div style="font-weight:600;margin-bottom:6px;color:#6ee7b7;">成片已生成，请进行【审核节点 3：成片人工审核】</div>
+            <div class="muted" style="margin-bottom:8px;">
+              • 带字幕成片：<code>${escapeHtml(p.post_job.preview_sub_file)}</code><br/>
+              • 无字幕纯净版：<code>${escapeHtml(p.post_job.clean_nosub_file || '无')}</code><br/>
+              • 字幕文件：<code>${escapeHtml(p.post_job.srt_file || '')}</code> / <code>${escapeHtml(p.post_job.ass_file || '')}</code>
+            </div>
+            <div class="row">
+              <button class="primary" onclick="updateGate('final_video_review', 'approved')">成片审核通过（归档交付）</button>
+              <button class="danger" onclick="updateGate('final_video_review', 'changes_requested')">标记成片需返修</button>
+              <button onclick="openFinder('05_exports')">在 Finder 打开成片目录</button>
+            </div>
+          </div>
+        </div>
+      ` : '';
+
+      document.getElementById('mainArea').innerHTML = `
+        <div class="resume-banner">
+          <div>
+            <div style="font-size:15px;font-weight:700;">${escapeHtml(p.project_name)} <span class="muted" style="font-weight:400;">(${p.project_id})</span></div>
+            <div style="font-size:13px;color:#a7f3d0;">▶ 断点续传下一步：${escapeHtml(r.next_action_label)}</div>
+            <div class="muted" style="font-size:12px;">最近检查点：${escapeHtml(p.last_checkpoint_action)} · 更新于 ${p.updated_at}</div>
+          </div>
+          <div class="row">
+            <button onclick="openFinder('')">打开项目文件夹</button>
+            ${p.safety.first_live_generation_confirmed ? '<button onclick="relockFlowSafety()">重新开启积分锁</button>' : ''}
+          </div>
+        </div>
+
+        <!-- 三道默认人工审核节点 -->
+        <div class="gates-grid">
+          <div class="gate-box ${p.review_gates.topic_review.status}">
+            <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+              <b>审核节点 1：选题与脚本</b>
+              ${gateBadge(p.review_gates.topic_review.status)}
+            </div>
+            <div class="muted" style="font-size:12px;margin-bottom:10px;">审核选题立意、口播文案及生图/生视频提示词后，解锁生图阶段。</div>
+            <div class="row">
+              <button class="primary" onclick="updateGate('topic_review', 'approved')">通过选题审核</button>
+              <button onclick="updateGate('topic_review', 'changes_requested')">退回修改</button>
+            </div>
+          </div>
+
+          <div class="gate-box ${p.review_gates.images_review.status}">
+            <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+              <b>审核节点 2：分镜图片 (${r.progress.images_approved}/${r.progress.total_shots})</b>
+              ${gateBadge(p.review_gates.images_review.status)}
+            </div>
+            <div class="muted" style="font-size:12px;margin-bottom:10px;">在 Flow 画布（或本地）确认分镜首帧构图无误后，点此一键过审解锁图生视频阶段。</div>
+            <div class="row">
+              <button class="primary" onclick="approveAllImages()">✓ 确认分镜图已过审（解锁生视频）</button>
+            </div>
+          </div>
+
+          <div class="gate-box ${p.review_gates.final_video_review.status}">
+            <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+              <b>审核节点 3：后期成片</b>
+              ${gateBadge(p.review_gates.final_video_review.status)}
+            </div>
+            <div class="muted" style="font-size:12px;margin-bottom:10px;">检查配音气口、重点词字幕高亮与音画同步后确认最终成片。</div>
+            <div class="row">
+              <button class="primary" onclick="updateGate('final_video_review', 'approved')" ${p.post_job.preview_sub_file ? '' : 'disabled'}>通过成片审核</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Google Flow 自动投喂与下载匹配工具栏 -->
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <h3>环节 2：Google Flow 免切屏智能接力填词（已标明 Flow 平台限制）</h3>
+            <div class="row">
+              <button class="gold" onclick="runMockGen('all_images')">零积分：生成全部模拟分镜图</button>
+              <button class="gold" onclick="runMockGen('all_videos')">零积分：生成全部模拟分镜视频</button>
+            </div>
+          </div>
+
+          <div class="muted" style="font-size:12px;margin-top:6px;padding:8px 12px;background:rgba(250,204,21,0.1);border:1px solid #854d0e;border-radius:8px;color:#fef08a;">
+            <b>平台限制透明说明：</b>经核查 Google Flow 前端源码，其「开始生成」按钮内置了浏览器原生 <code>event.isTrusted</code> 真人硬件点击校验 + reCAPTCHA Enterprise，拦截一切脚本代点。<br/>
+            <b>免切屏智能接力方案：</b>点击下方 <b>「▶ 启动免切屏逐镜自动接力填词」</b> 后，你只需一直停留在 Chrome 的 Flow 页面：程序会自动填好当前镜 ➔ 你亲手点一下右下角【→ 开始生成】➔ 本镜一生成完，程序<b>自动把下一镜填进输入框</b>，全程不用切窗口、不用复制粘贴！
+          </div>
+
+          <!-- 自动批量接力控制栏 -->
+          <div style="margin-top:10px;padding:12px;background:#101715;border:1px solid #059669;border-radius:10px;">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:6px;"><b>第一步 · 分镜生图：</b></div>
+            <div class="row" style="margin-bottom:10px;">
+              <button class="gold" onclick="sendFlowAgentPack('image')">★ 整套 12 镜【生图词】打包填给 Flow Agent (点 1 次生成)</button>
+              <button class="primary" onclick="startFlowBatch('image')">▶ 逐镜免切屏接力【生图】 (S01→S12)</button>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:6px;"><b>第二步 · 图生视频（先点上方『审核节点 2：确认分镜图已过审』解锁）：</b></div>
+            <div class="row" style="margin-bottom:10px;">
+              <button class="gold" onclick="sendFlowAgentPack('video')">★ 整套 12 镜【图生视频词】打包填给 Flow Agent (点 1 次生成)</button>
+              <button class="primary" onclick="startFlowBatch('video')">▶ 逐镜免切屏接力【生视频】</button>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:6px;"><b>第三步 · 免上传自动拉取归档（直接从 Flow 或系统下载目录抓进项目库并按 S01~S12 重命名）：</b></div>
+            <div class="row">
+              <button class="primary" onclick="batchDownloadFromFlow('video')">⚡ 一键从 Flow 自动下载全部视频并直接归档入库 (免手动上传)</button>
+              <button onclick="autoSyncFromDownloads('video', false)">从 ~/Downloads 自动按序抓取已下载视频入库</button>
+              <button onclick="autoSyncFromDownloads('video', true)">从 ~/Downloads 抓取最新 1 条整段合集视频入库</button>
+            </div>
+            <div id="batchQueueBanner" style="display:none;justify-content:space-between;align-items:center;margin-top:10px;padding:8px 12px;background:rgba(16,185,129,0.16);border-radius:8px;font-size:13px;">
+              <span id="batchQueueMsg" style="color:#a7f3d0;">空闲</span>
+              <button id="batchStopBtn" class="danger" onclick="stopFlowBatch()" style="padding:4px 10px;">⏹ 停止接力队列</button>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:10px;">
+            <input type="text" id="flowUrlInput" value="${escapeHtml(p.flow_project_url)}" style="max-width:390px;" placeholder="Google Flow 项目链接 (https://flow.google.com/...)" />
+            <button onclick="probeFlowWindow()">在正常 Chrome 打开 Flow</button>
+            <button class="gold" onclick="openExtGuideModal()">开启自动发送权限 (1秒)</button>
+            <button onclick="scanDownloads()">扫描 ~/Downloads 与 03_inbox 匹配素材</button>
+            <button onclick="openFinder('03_inbox')">打开 03_inbox</button>
+          </div>
+          <pre id="flowProbeBox" class="codebox" style="display:none;margin-top:10px;"></pre>
+          <div id="downloadsScanBox"></div>
+        </div>
+
+        <!-- 逐镜工作台 -->
+        <div class="shots-list">
+          ${p.shots.map(s => `
+            <div class="shot-card">
+              <div>
+                <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+                  <div>
+                    <b style="font-size:15px;color:var(--accent);">${s.shot_id}</b>
+                    <b style="font-size:15px;margin-left:6px;">${escapeHtml(s.scene_title)}</b>
+                    <span class="muted">(${s.duration_sec}s)</span>
+                  </div>
+                  <span class="badge ${s.status === 'video_downloaded' || s.status === 'image_approved' ? 'ok' : 'warn'}">${escapeHtml(labels[s.status] || s.status)}</span>
+                </div>
+
+                <label class="field-label">口播旁白文案（高亮词：${escapeHtml(s.highlight_keywords.join('、') || '无')}）</label>
+                <textarea id="nar_${s.shot_id}" style="min-height:48px;">${escapeHtml(s.narration)}</textarea>
+
+                <label class="field-label">图片提示词 (Image Prompt)</label>
+                <textarea id="imgp_${s.shot_id}">${escapeHtml(s.image_prompt)}</textarea>
+
+                <label class="field-label">图生视频提示词 (Video Prompt)</label>
+                <textarea id="vidp_${s.shot_id}">${escapeHtml(s.video_prompt)}</textarea>
+
+                <div class="row" style="margin-top:10px;">
+                  <button onclick="saveShotEdits('${s.shot_id}')">保存本镜修改</button>
+                  <button class="primary" onclick="triggerFlowShot('${s.shot_id}', 'image')">送入 Flow 生图输入框</button>
+                  <button onclick="copyShotPrompt('${s.shot_id}', 'image')">复制图词</button>
+                  <button class="primary" onclick="triggerFlowShot('${s.shot_id}', 'video')">送入 Flow 生视频输入框</button>
+                  <button onclick="copyShotPrompt('${s.shot_id}', 'video')">复制视频词</button>
+                </div>
+              </div>
+
+              <!-- 分镜图槽位 -->
+              <div class="media-slot">
+                <div style="font-size:12px;font-weight:600;width:100%;text-align:left;">1. 分镜图片 (v${String(s.image_version).padStart(2,'0')})</div>
+                ${s.image_file
+                  ? `<img src="/api/projects/${p.project_id}/media/${s.image_file}?v=${s.image_version}_${ts}" alt="${s.shot_id}" />
+                     <div class="muted" style="font-size:11px;word-break:break-all;">${escapeHtml(s.image_file.split('/').pop())}</div>`
+                  : `<div class="muted" style="padding:40px 0;">待生成或导入分镜图</div>`
+                }
+                <div class="row" style="justify-content:center;width:100%;">
+                  ${s.image_file ? `
+                    <button class="primary" style="padding:5px 9px;font-size:12px;" onclick="reviewShotImage('${s.shot_id}', 'approve')">过审</button>
+                    <button class="danger" style="padding:5px 9px;font-size:12px;" onclick="reviewShotImage('${s.shot_id}', 'reject')">驳回</button>
+                  ` : ''}
+                  <button class="gold" style="padding:5px 9px;font-size:12px;" onclick="runMockGen('shot_image', '${s.shot_id}')">模拟图</button>
+                  <label style="cursor:pointer;">
+                    <span style="display:inline-block;padding:5px 9px;border:1px solid var(--border);border-radius:8px;font-size:12px;">上传图</span>
+                    <input type="file" accept="image/*" style="display:none;" onchange="uploadShotMedia('${s.shot_id}', 'image', this)" />
+                  </label>
+                </div>
+              </div>
+
+              <!-- 分镜视频槽位 -->
+              <div class="media-slot">
+                <div style="font-size:12px;font-weight:600;width:100%;text-align:left;">2. 分镜视频 (v${String(s.video_version).padStart(2,'0')})</div>
+                ${s.video_file
+                  ? `<video controls src="/api/projects/${p.project_id}/media/${s.video_file}?v=${s.video_version}_${ts}"></video>
+                     <div class="muted" style="font-size:11px;word-break:break-all;">${escapeHtml(s.video_file.split('/').pop())}</div>`
+                  : `<div class="muted" style="padding:40px 0;">需先过审图片后生视频</div>`
+                }
+                <div class="row" style="justify-content:center;width:100%;">
+                  <button class="gold" style="padding:5px 9px;font-size:12px;" onclick="runMockGen('shot_video', '${s.shot_id}')">模拟视频</button>
+                  <label style="cursor:pointer;">
+                    <span style="display:inline-block;padding:5px 9px;border:1px solid var(--border);border-radius:8px;font-size:12px;">上传视频</span>
+                    <input type="file" accept="video/*" style="display:none;" onchange="uploadShotMedia('${s.shot_id}', 'video', this)" />
+                  </label>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- 环节 3：Antigravity 后期配音、字幕与组合 -->
+        <div class="card" style="margin-top:18px;">
+          <h3>环节 3：Google Antigravity 后期任务提交与本地零收费合成 (${r.progress.videos_ready}/${r.progress.total_shots} 镜视频已就绪)</h3>
+          <p class="muted">
+            画面比例：<code>${p.post_requirements.aspect_ratio} (${p.post_requirements.resolution})</code> ·
+            免费配音：<code>${escapeHtml(p.post_requirements.voice_name)}</code> ·
+            字幕要求：${escapeHtml(p.post_requirements.subtitle_style)}
+          </p>
+          <div class="row" style="margin-top:10px;">
+            <button class="primary" onclick="submitAntigravity('package_only')">1. 生成完整 Antigravity 后期任务包 & 复制指令</button>
+            <button class="primary" onclick="submitAntigravity('agy_cli_terminal')">2. 在终端启动 agy 交互式后期 Agent</button>
+            <button onclick="submitAntigravity('agy_cli_background')">3. 通过 agy CLI 后台自动运行后期</button>
+            <button onclick="submitAntigravity('desktop_connect_api')">4. 唤起 Antigravity 桌面端打开项目</button>
+            <button class="gold" onclick="runLocalCompose(false)">★ 本地一键合成样片 (Edge-TTS + 双行高亮字幕)</button>
+          </div>
+          <div class="muted" style="margin-top:10px;">
+            当前后期任务状态：<b>${escapeHtml(p.post_job.submission_status)}</b> — ${escapeHtml(p.post_job.last_message || '尚未提交')}
+            ${p.post_job.task_markdown_file ? `<br/>任务书路径：<code>${escapeHtml(p.post_job.task_markdown_file)}</code> · 双击脚本：<code>${escapeHtml(p.post_job.launcher_script_file)}</code>` : ''}
+          </div>
+          ${payload.agy_log_excerpt ? `<pre class="codebox" style="margin-top:10px;">${escapeHtml(payload.agy_log_excerpt)}</pre>` : ''}
+          ${previewVideoHtml}
+        </div>
+      `;
+    }
+
+    loadEnv();
+    loadProjects();
+    pollExtStatus();
+  </script>
+</body>
+</html>
