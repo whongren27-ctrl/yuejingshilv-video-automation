@@ -366,6 +366,7 @@
 
   <div id="toast" class="toast"></div>
 
+  <script src="./standalone_engine.js"></script>
   <script>
     let currentProjectId = null;
     let currentPayload = null;
@@ -381,11 +382,15 @@
     }
 
     async function api(url, opts = {}) {
+      if (window.YJSL_MODE === 'browser_standalone') {
+        return await window.YJSL_STANDALONE_API(url, opts);
+      }
       const headers = opts.headers || {};
       if (opts.body && !(opts.body instanceof FormData)) {
         headers['Content-Type'] = 'application/json';
       }
-      const res = await fetch(url, { ...opts, headers });
+      const base = window.YJSL_API_BASE || '';
+      const res = await fetch(`${base}${url}`, { ...opts, headers });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         throw new Error(data.detail || `请求失败 (${res.status})`);
@@ -408,9 +413,12 @@
         const st = await api('/api/ext/status');
         const el = document.getElementById('extBadge');
         if (el) {
-          if (st.direct_control_ready) {
+          if (st.standalone_web) {
             el.className = 'badge ok';
-            el.textContent = st.input_area_detected ? '✓ Chrome 自动投喂就绪 (已识别输入框)' : '✓ Chrome 自动投喂已连通';
+            el.textContent = '🌐 在线网页独立操作模式';
+          } else if (st.direct_control_ready) {
+            el.className = 'badge ok';
+            el.textContent = st.input_area_detected ? '✓ 本机 Chrome 自动投喂就绪' : '✓ 本机 Chrome 已连通';
           } else {
             el.className = 'badge warn';
             el.textContent = '待勾选 Chrome 菜单开启自动投喂';
@@ -927,7 +935,7 @@
       const ts = encodeURIComponent(p.updated_at);
       const previewVideoHtml = p.post_job.preview_sub_file ? `
         <div style="margin-top:14px;display:grid;grid-template-columns:280px 1fr;gap:16px;align-items:start;">
-          <video controls src="/api/projects/${p.project_id}/media/${p.post_job.preview_sub_file}?t=${ts}" style="width:100%;border-radius:10px;border:1px solid var(--border);background:#000;"></video>
+          <video controls src="${window.YJSL_RESOLVE_MEDIA(p.project_id, p.post_job.preview_sub_file, ts)}" style="width:100%;border-radius:10px;border:1px solid var(--border);background:#000;"></video>
           <div>
             <div style="font-weight:600;margin-bottom:6px;color:#6ee7b7;">成片已生成，请进行【审核节点 3：成片人工审核】</div>
             <div class="muted" style="margin-bottom:8px;">
@@ -1080,7 +1088,7 @@
               <div class="media-slot">
                 <div style="font-size:12px;font-weight:600;width:100%;text-align:left;">1. 分镜图片 (v${String(s.image_version).padStart(2,'0')})</div>
                 ${s.image_file
-                  ? `<img src="/api/projects/${p.project_id}/media/${s.image_file}?v=${s.image_version}_${ts}" alt="${s.shot_id}" />
+                  ? `<img src="${window.YJSL_RESOLVE_MEDIA(p.project_id, s.image_file, s.image_version + '_' + ts)}" alt="${s.shot_id}" />
                      <div class="muted" style="font-size:11px;word-break:break-all;">${escapeHtml(s.image_file.split('/').pop())}</div>`
                   : `<div class="muted" style="padding:40px 0;">待生成或导入分镜图</div>`
                 }
@@ -1101,7 +1109,7 @@
               <div class="media-slot">
                 <div style="font-size:12px;font-weight:600;width:100%;text-align:left;">2. 分镜视频 (v${String(s.video_version).padStart(2,'0')})</div>
                 ${s.video_file
-                  ? `<video controls src="/api/projects/${p.project_id}/media/${s.video_file}?v=${s.video_version}_${ts}"></video>
+                  ? `<video controls src="${window.YJSL_RESOLVE_MEDIA(p.project_id, s.video_file, s.video_version + '_' + ts)}"></video>
                      <div class="muted" style="font-size:11px;word-break:break-all;">${escapeHtml(s.video_file.split('/').pop())}</div>`
                   : `<div class="muted" style="padding:40px 0;">需先过审图片后生视频</div>`
                 }
@@ -1142,9 +1150,11 @@
       `;
     }
 
-    loadEnv();
-    loadProjects();
-    pollExtStatus();
+    window.YJSL_INIT_BACKEND().then(() => {
+      loadEnv();
+      loadProjects();
+      pollExtStatus();
+    });
   </script>
 </body>
 </html>

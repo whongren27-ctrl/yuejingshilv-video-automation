@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any, Literal, Optional
 
 import imageio_ffmpeg
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
@@ -75,6 +75,25 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def add_private_network_access_headers(request: Request, call_next):
+    """允许从 https://*.github.io 在线控制台页面通过 Chrome Private Network Access 直连本机 127.0.0.1:8788。"""
+    if request.method == "OPTIONS" and request.headers.get("access-control-request-private-network") == "true":
+        return Response(
+            status_code=204,
+            headers={
+                "Access-Control-Allow-Origin": request.headers.get("origin", "*"),
+                "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+                "Access-Control-Allow-Headers": "*",
+                "Access-Control-Allow-Private-Network": "true",
+            },
+        )
+    response = await call_next(request)
+    response.headers["Access-Control-Allow-Private-Network"] = "true"
+    response.headers["Access-Control-Allow-Origin"] = "*"
+    return response
+
 STATIC_DIR = BASE_DIR / "static"
 STATIC_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
@@ -91,6 +110,11 @@ def _build_project_response(project_id: str) -> dict[str, Any]:
         "status_labels": SHOT_STATUS_LABELS,
         "agy_log_excerpt": job_info.get("log_excerpt", ""),
     }
+
+
+@app.get("/standalone_engine.js")
+async def serve_standalone_engine_js() -> FileResponse:
+    return FileResponse(str(STATIC_DIR / "standalone_engine.js"), media_type="application/javascript")
 
 
 @app.get("/", response_class=HTMLResponse)

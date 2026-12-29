@@ -1,5 +1,9 @@
 # 越境食旅 AI 视频自动化控制台（v1）
 
+👉 **在线直接点开操作网址（GitHub Pages）**：**https://whongren27-ctrl.github.io/yuejingshilv-video-automation/**
+> - 在你的 **Mac mini** 上打开该网址时，会自动探测并直连本机后台（`127.0.0.1:8788`），直接使用 Chrome 自动填词、自动下载归档与本地 FFmpeg 配音合成；
+> - 在任何**其他电脑、手机或未开后台**时打开该网址，会自动运行**纯浏览器可操作模式**（支持导入/解析 ChatGPT 脚本、三道审核闸门、断点保存、一键复制整套 12 镜 Flow Agent 指令、Canvas 模拟分镜图及导出 Antigravity 后期任务书）。
+
 面向 macOS 本地运行的 **ChatGPT 结构化脚本导入 ➔ Google Flow 分镜生图/图生视频与自动拉取归档 ➔ Google Antigravity 配音字幕后期合成** 全链路串联工作台。
 
 ## 核心特性
