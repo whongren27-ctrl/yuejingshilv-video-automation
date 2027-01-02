@@ -414,8 +414,8 @@
         const el = document.getElementById('extBadge');
         if (el) {
           if (st.standalone_web) {
-            el.className = 'badge ok';
-            el.textContent = '🌐 在线网页独立操作模式';
+            el.className = 'badge warn';
+            el.innerHTML = '🌐 云端网页模式 · <a href="http://127.0.0.1:8788" style="color:#6ee7b7;text-decoration:underline;margin-left:4px;">点此切回 Mac 本机直连 (127.0.0.1:8788)</a>';
           } else if (st.direct_control_ready) {
             el.className = 'badge ok';
             el.textContent = st.input_area_detected ? '✓ 本机 Chrome 自动投喂就绪' : '✓ 本机 Chrome 已连通';
